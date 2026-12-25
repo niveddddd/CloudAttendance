@@ -1,0 +1,14 @@
+{% extends "base_qr.html" %}{% block body %}
+<h1>General attendance</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if link %}
+<p>Connect to the same Wi-Fi, scan and sign in.</p>
+<img alt="Student attendance QR" src="data:image/png;base64,{{ png }}">
+<strong id="time"></strong><small>{{ link }}</small>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="action" value="stop">Close check-in</button></form>
+<script>const end=Date.now()+{{ seconds }}*1000;function tick(){let s=Math.max(0,Math.ceil((end-Date.now())/1000));document.getElementById('time').textContent=s?'Closes in '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Expired. Generate a new code.';if(!s)document.querySelector('img').hidden=true}tick();setInterval(tick,1000)</script>
+{% else %}<p>Open a 10-minute check-in for all registered students. Each student can mark once per day.</p>{% endif %}
+{% if ips %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Class Wi-Fi or hotspot address</label><select name="ip">{% for ip in ips %}<option>{{ ip }}</option>{% endfor %}</select><small>Private classroom network only. Student login uses HTTP on port 5050. Admin access stays on this laptop.</small><button>{{ 'Replace code' if link else 'Generate general QR' }}</button></form>
+{% else %}<p>Connect your laptop to Wi-Fi or start a hotspot, then refresh.</p>{% endif %}
+<a href="/admin-dashboard">View attendance records</a>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base_qr.html" %}{% block body %}
+{% if history %}<h1>{{ name }}</h1><p>Scan your instructor’s active QR to mark today’s attendance.</p><strong>Days present · {{ dates|length }}</strong><ul>{% for day in dates %}<li>{{ day }} · Present</li>{% endfor %}</ul><a href="/logout">Sign out</a>
+{% elif expired %}<h1>Code unavailable</h1><p>Please scan the current QR displayed by your instructor.</p>
+{% elif done %}<h1>{{ 'Attendance marked' if added else 'Already marked today' }}</h1><aside><strong>✓ Present</strong>{{ name }} · {{ day }}</aside><p>Your attendance is saved. You can close this page.</p>
+{% else %}<h1>Mark attendance</h1><p>Enter your student details to check in for today.</p>
+{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+<form method="post"><label for="u">Student username</label><input id="u" name="username" value="{{ name }}" required autocomplete="username" autocapitalize="off" maxlength="100"><label for="pw">Password</label><input id="pw" name="password" type="password" required autocomplete="current-password" maxlength="200"><button>Sign in &amp; mark present</button></form>
+<small>Use only the class’s trusted Wi-Fi or hotspot. This local connection uses HTTP. Use a dedicated attendance password.</small>
+{% endif %}{% endblock %}
+
